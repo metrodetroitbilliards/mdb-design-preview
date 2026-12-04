@@ -16,8 +16,14 @@ $('copy-link').onclick=async()=>{try{await navigator.clipboard.writeText($('mana
 
 function showRosters(catalog){
  const list=$('roster-list');list.replaceChildren();
- for(const event of catalog.events){
-  const entries=(catalog.signups||[]).filter(n=>n.event_id===event.id),card=node('details','','roster-card');card.open=true;
+ const dayKey=value=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value));
+ const today=dayKey(Date.now()),isPast=e=>dayKey(e.starts)<today;
+ const upcoming=node('section','','roster-upcoming'),past=node('details','','roster-past');upcoming.append(node('h3','Upcoming & today'));past.append(node('summary','Earlier event dates — signup history'));list.append(upcoming,past);
+ const events=[...catalog.events].sort((a,b)=>Date.parse(a.starts)-Date.parse(b.starts));
+ if(!events.some(e=>!isPast(e)))upcoming.append(node('p','No upcoming event dates are currently listed.','muted'));
+ past.hidden=!events.some(isPast);
+ for(const event of events){
+  const entries=(catalog.signups||[]).filter(n=>n.event_id===event.id),card=node('details','','roster-card');card.open=!isPast(event);
   const summary=node('summary',''),title=node('span',event.discipline+' · '+date(event));
   const confirmed=entries.filter(n=>n.status==='confirmed').length;
   title.append(node('small',confirmed+' / '+(event.capacity??'—')+' confirmed · '+entries.length+' total signups'));
@@ -28,7 +34,7 @@ function showRosters(catalog){
    card.append(node('h3',label+' ('+group.length+')','roster-label '+status));const ul=node('ul','');
    for(const entry of group)ul.append(node('li',entry.name));card.append(ul);
   }
-  list.append(card);
+  (isPast(event)?past:upcoming).append(card);
  }
  $('roster-status').textContent='Updated '+new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET. Use Refresh list for the latest signups.';
 }
