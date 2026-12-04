@@ -66,6 +66,9 @@ render.shop=()=>{const old=shopBeforePriority();const awards=old.slice(old.index
 
 const contactBeforeDedicated=render.contact;render.contact=()=>contactBeforeDedicated().replace(/<iframe[^>]*title="Metro Detroit Billiards contact request form"[^>]*><\/iframe>/,'').replace('The secure Google form loads below. If the area stays blank, use the full-screen button above or email the league.','Use the button above to open the secure contact form in its own tab, with room for all fields. You can also email the league directly.').replace('Scroll inside the form for all fields. If it does not load, open full-screen in a private/incognito tab, or email the league directly.','If the Google form does not open, email the league using the address on this page.');
 
+
+const homeBeforeCompact=render.index;render.index=()=>{let h=homeBeforeCompact();const start=h.indexOf('<section id="new-player-guide"');const end=h.indexOf('</section>',start)+10;const guide='<section id="new-player-guide" class="wrap section"><div class="notice"><p class="eyebrow">NEW TO THE LEAGUE?</p><h2>Your first night starts here.</h2><p>Come solo or bring a team. Learn about costs, rosters and what to expect, then ask us about a place.</p><a class="button" href="contact.html#new-player-guide">New-player guide &amp; costs</a></div></section>';if(start>=0)h=h.slice(0,start)+h.slice(end);return h.replace('<section class="wrap section" id="league-nights">',guide+'<section class="wrap section" id="league-nights">');};
+
 document.querySelector('#main').innerHTML=render[page]();
 if(page==='shop'){document.querySelector('#load-awards').onclick=e=>{const frame=document.createElement('iframe');frame.src=awardsUrl;frame.title='Metro Detroit Billiards league awards order form';frame.className='awards-frame';document.querySelector('#awards-form-host').replaceChildren(frame);e.currentTarget.hidden=true;};}
 
