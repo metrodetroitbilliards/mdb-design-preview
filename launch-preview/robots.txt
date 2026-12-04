@@ -1,2 +1,7 @@
 User-agent: *
-Disallow: /
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /registration-lab/
+
+Sitemap: https://metrodetroitbilliards.com/sitemap.xml

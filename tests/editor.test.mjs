@@ -6,7 +6,7 @@ test('all six rendered pages work, preserve safe markup and update fallback text
  const next=structuredClone(content);next.site.announcement='CHANGED announcement <script>alert(1)</script>';
  for(const page of ['index','about','standings','rules','shop','contact']){
   const html=renderPage(next,page,await fs.readFile(`launch-preview/${page}.html`,'utf8'));
-  assert(html.includes('<h1'));assert(html.includes('noindex,nofollow'));
+  assert(html.includes('<h1'));assert(html.includes('index,follow'));assert(!html.includes('noindex,nofollow'));
   if(page==='index'){assert(html.includes('CHANGED announcement &lt;script&gt;'));assert(!html.includes('<script>alert(1)</script>'));assert(html.includes('Snookers'));}
  }
 });
