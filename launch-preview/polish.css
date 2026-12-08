@@ -96,3 +96,8 @@ footer{margin-top:60px;background:#101214;border-top:1px solid var(--line)}
 
 /* Keep the expanded navigation readable on tablet and desktop. */
 @media(min-width:761px){.header{flex-wrap:wrap}#main-nav{flex-wrap:wrap;row-gap:10px;flex:1;min-width:0}.header-join{display:none}}
+
+/* Player-first signup path */
+.signup-start{scroll-margin-top:24px}.signup-options{display:grid;grid-template-columns:1.35fr 1fr;gap:24px;margin:28px 0}.signup-options article{padding:28px;border:1px solid #cfcfcf;border-radius:12px}.signup-primary{background:#f5f5f1;border-top:5px solid #b61f2a!important}.signup-options h3{font-size:28px;margin:10px 0}.signup-options .button{margin:12px 0;min-height:48px}.signup-options .small{line-height:1.6}.signup-help a{text-decoration:underline}@media(max-width:700px){.signup-options{grid-template-columns:1fr;gap:16px}.signup-options article{padding:22px}.signup-options .button{display:flex;justify-content:center}.signup-start h2{font-size:36px}}
+
+.signup-primary{background:#171e21;color:#f6f5ef}.signup-primary h3,.signup-primary p{color:#f6f5ef}.signup-primary .eyebrow{color:#b9c9cc}
