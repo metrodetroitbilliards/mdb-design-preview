@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-const pages=['index','about','standings','rules','shop','contact','vegasshootout','top-shooters','watch-live','past-events','singles-scoring'];
+const pages=['index','about','standings','rules','shop','contact','vegasshootout','top-shooters','watch-live','past-events','singles-scoring','privacy-policy'];
 test('public canonical targets exactly match the sitemap and permit indexing',()=>{
 for(const prefix of ['','launch-preview/']){
  const sitemap=fs.readFileSync(prefix+'sitemap.xml','utf8');const urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);assert.equal(urls.length,pages.length);assert.equal(new Set(urls).size,pages.length);
