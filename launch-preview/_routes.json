@@ -1,1 +1,1 @@
-{"version":1,"include":["/admin","/admin/*","/api/top-shooters"],"exclude":[]}
+{"version":1,"include":["/admin","/admin/*","/api/top-shooters","/api/singles","/api/singles-join","/api/singles-results","/api/singles-roster","/api/singles-start"],"exclude":[]}

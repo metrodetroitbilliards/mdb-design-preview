@@ -1,0 +1,37 @@
+.ball-picks{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}.ball-picks button{flex:1;min-width:100px}.ball-picks [aria-pressed=true]{background:#bbebc7;color:#122b20;outline:2px solid #fff}.ball-area{border:1px solid #47615e;border-radius:10px;padding:12px;margin:10px 0}.ball-row{display:flex;gap:8px;flex-wrap:wrap;min-height:44px;margin-top:10px}.pool-ball{width:44px;min-height:44px;height:44px;padding:0;border-radius:50%;background:var(--ball);border:2px solid #eee;box-shadow:inset -3px -4px 5px #0006}.pool-ball:hover{background:var(--ball)}.pool-ball.striped{background:linear-gradient(white 20%,var(--ball) 20%,var(--ball) 80%,white 80%)}.pool-ball span{display:inline-grid;place-items:center;background:white;color:#111;border-radius:50%;height:23px;width:23px;font-size:15px}.pool-ball:focus-visible{outline:3px solid #bbebc7;outline-offset:3px}
+/* Stable on-page confirmation: polling must not replace the input. */
+#scoreEntry{text-align:left;margin:16px 0;border:2px solid #bbebc7;overflow-wrap:anywhere}
+#scoreEntry form{padding:0}
+#scoreEntry button{margin-top:10px}
+#entryFeedback:empty{display:none}
+#entryFeedback{color:#ffe4ad}
+#scoreEntry :focus-visible{outline:3px solid #bbebc7;outline-offset:3px}
+/* Rack controls must shrink and wrap even with an unbroken player name. */
+#controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+#controls>div{min-width:0;overflow-wrap:anywhere}
+#controls .win{white-space:normal;overflow-wrap:anywhere}
+#controls .taps button{min-width:0;flex:1}
+#ballTracker{min-width:0;overflow-wrap:anywhere}
+#ballTracker .ball-picks button{overflow-wrap:anywhere}
+@media(max-width:420px){#controls{grid-template-columns:minmax(0,1fr)}}
+/* Preserve complete player names in narrow summaries and history lists. */
+#summary,#history li,#audit li{overflow-wrap:anywhere}
+/* Match result: text and border identify the winner without color alone. */
+#winnerStatus:empty{display:none}
+#winnerStatus{padding:16px;border:2px solid #bbebc7;border-radius:12px;color:#edf3ef;font-size:1.15rem;font-weight:700;overflow-wrap:anywhere}
+#scores{grid-template-columns:repeat(2,minmax(0,1fr))}
+#scores .card{min-width:0;overflow-wrap:anywhere}
+#scores .match-winner{border:3px solid #bbebc7;background:#233f35}
+.match-winner .name,.match-winner .total{font-weight:800;color:#fff}
+.winner-badge{font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:.85rem;margin-bottom:8px}
+@media(max-width:360px){#scores{grid-template-columns:minmax(0,1fr)}}
+/* Magnification can narrow the scorecard without changing viewport media queries. */
+#match{container-type:inline-size}
+#scores .total{white-space:nowrap}
+@container(max-width:324px){#scores{grid-template-columns:minmax(0,1fr)}}
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#101c22;color:#edf3ef}*{box-sizing:border-box}body{margin:0}main{max-width:850px;margin:auto;padding:24px 18px}header{border-bottom:1px solid #34494c;padding:10px 0 24px}.eyebrow{font-size:11px;letter-spacing:2px;color:#8dbeb3}h1{font-size:36px;letter-spacing:-1px;margin:10px 0}h1 em{font-weight:400;color:#a8e4c6;font-style:normal}h2{font-size:20px}p,footer{color:#b6c7c8;line-height:1.6}#connection{font-size:13px;color:#c9daae}.players{display:grid;grid-template-columns:1fr 1fr;gap:14px}section,form{min-width:0}form,#match{padding-top:16px}label{display:block;margin:12px 0;color:#bdd3ce;font-size:14px}input,select,button{font:inherit;min-height:48px;border-radius:10px;border:1px solid #47615e;background:#21333a;color:#fff;padding:10px;width:100%}input,select{margin-top:6px}button{cursor:pointer;font-weight:650}button:hover{background:#354d51}button:disabled{opacity:.45;cursor:default}.primary{background:#bbebc7;color:#122b20;border:0}.primary:hover{background:#98d8aa}.card{background:#1c2d35;border:1px solid #3b5358;border-radius:16px;padding:20px 12px;text-align:center}.name{font-size:21px;overflow-wrap:anywhere}.total{font-size:64px;line-height:1.2;font-variant-numeric:tabular-nums}.target{color:#a8e4c6;font-weight:600}.points{font-size:24px;text-align:center;margin:12px}.taps{display:flex;gap:10px}.taps button{font-size:24px}.win{margin-top:12px;min-height:58px}.toolbar{display:flex;gap:10px;margin:22px 0;flex-wrap:wrap}.toolbar button{flex:1;min-width:150px}#notice:empty{display:none}#notice{padding:12px;background:#4f4026;color:#ffe4ad;border-radius:10px}#summary{font-weight:650;padding-bottom:18px;color:#bbebc7}li{padding:6px 0;color:#c4d5d4}details{border-top:1px solid #34494c;margin-top:18px;padding:16px 0}summary{cursor:pointer}a{color:#a8e4c6}footer{border-top:1px solid #34494c;padding-top:20px;font-size:12px;margin-top:24px}#rules{font-size:13px}[hidden]{display:none!important}@media(max-width:420px){h1{font-size:29px}.total{font-size:52px}.name{font-size:18px}.players{gap:10px}.card{padding:14px 8px}}
+
+/* Owner desk uses the existing site policy for external stylesheets. */
+.invitation-result{margin:12px 0;overflow-wrap:anywhere}
+.player-join-code{font-size:1.6rem;font-weight:800;overflow-wrap:anywhere}
+@media(max-width:480px){#choose .players,#setup .players,#confirm .players{grid-template-columns:minmax(0,1fr)}}
