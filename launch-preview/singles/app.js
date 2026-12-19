@@ -79,6 +79,7 @@ async function submitEntry(event){
  return act(action);
 }
 
+let scoreView;
 function render(){
  if(!state)return;
  $('match').hidden=false;
@@ -94,45 +95,136 @@ function render(){
  if($('winnerStatus').textContent!==resultText)$('winnerStatus').textContent=resultText;
  const hill=state.targets.every((t,i)=>t-state.scores[i]<=14);
  $('rackInfo').textContent=state.winner!==null?(state.status==='final'?'Final result confirmed by both players.':'Review the match result. Both players must confirm.'):hill?'Both on the hill: the winner of this rack wins the match.':'To enter a completed rack, tap its winner and enter the other player’s score. Winner receives 14. Ball-by-ball controls are optional.';
- $('scores').replaceChildren();$('controls').replaceChildren();
+ // Clearing unchanged scorecards above the tracker can temporarily shrink the
+ // page enough for a mobile browser to clamp the player's scroll position.
+ const nextView=JSON.stringify([state.names,state.scores,state.targets,state.ratings,matchWinner,state.games]);
+ const refreshScores=scoreView!==nextView;
+ if(refreshScores)$('scores').replaceChildren();
+ if(state.format===8)$('controls').replaceChildren();
  for(let i=0;i<2;i++){
-  const card=document.createElement('div');card.className='card';
-  if(i===matchWinner){
-   card.classList.add('match-winner');
-   const badge=document.createElement('div');badge.className='winner-badge';badge.textContent='Match winner';card.append(badge);
+  if(refreshScores){
+   const card=document.createElement('div');card.className='card';
+   if(i===matchWinner){
+    card.classList.add('match-winner');
+    const badge=document.createElement('div');badge.className='winner-badge';badge.textContent='Match winner';card.append(badge);
+   }
+   for(const [cls,text] of [['name',state.names[i]],['total',state.scores[i]],['target',`Race to ${state.targets[i]}`],['rating',`Fargo ${state.ratings[i]}`]]){const el=document.createElement('div');el.className=cls;el.textContent=text;card.append(el);}$('scores').append(card);
   }
-  for(const [cls,text] of [['name',state.names[i]],['total',state.scores[i]],['target',`Race to ${state.targets[i]}`],['rating',`Fargo ${state.ratings[i]}`]]){const el=document.createElement('div');el.className=cls;el.textContent=text;card.append(el);}$('scores').append(card);
+  if(state.format!==8)continue;
   const control=document.createElement('div'),pts=document.createElement('div'),taps=document.createElement('div');pts.className='points';pts.textContent=`This rack: ${state.rack[i]}`;taps.className='taps';
   for(const delta of [-1,1]){const b=document.createElement('button');b.textContent=delta===1?'+':'−';b.setAttribute('aria-label',`${delta===1?'Add':'Remove'} point ${state.names[i]}`);b.onclick=()=>act({type:'point',player:i,delta});b.disabled=!connected||busy||!!pending||!!entry||needsRefresh||state.winner!==null;taps.append(b);}
   const win=document.createElement('button');win.className='win';win.textContent=`${state.names[i]} wins rack`;win.disabled=!connected||busy||!!pending||!!entry||needsRefresh||state.winner!==null;win.onclick=()=>requestEntry('manual',i);
   control.append(pts,taps,win);$('controls').append(control);
  }
+ scoreView=nextView;
  renderBalls();
- $('history').replaceChildren();state.games.forEach((g,i)=>{const li=document.createElement('li');li.textContent=`Rack ${i+1}: ${g.points.join(' – ')} · ${state.names[g.winner]} won · Breaker: ${[0,1].includes(g.breaker)?state.names[g.breaker]:'unknown'}`;$('history').append(li);});
+ if(refreshScores){
+  $('history').replaceChildren();state.games.forEach((g,i)=>{const li=document.createElement('li');li.textContent=`Rack ${i+1}: ${g.points.join(' – ')} · ${state.names[g.winner]} won · Breaker: ${[0,1].includes(g.breaker)?state.names[g.breaker]:'unknown'}`;$('history').append(li);});
+ }
  $('audit').replaceChildren();state.audit.slice(-10).reverse().forEach(a=>{const li=document.createElement('li');li.textContent=`#${a.version} · ${a.seat==='owner'?'Tournament desk':state.names[a.seat]} · ${a.action.type}`;$('audit').append(li);});
  $('undo').disabled=!connected||busy||!!pending||!!entry||needsRefresh||!state.games.length||state.status==='final'||state.rack.some(Boolean)||state.balls?.some(x=>x!==null);
  $('approve').hidden=state.winner===null;$('approve').disabled=!connected||busy||!!pending||!!entry||needsRefresh||state.approvals.includes(seat)||state.status==='final';
  $('approve').textContent=state.approvals.includes(seat)?'Your confirmation saved':'Confirm final result';
  $('retry').hidden=!pending;$('retry').disabled=!connected||busy;
 }
+// Build the controls once per format. Refresh their state on saves and polls
+// without emptying the tracker or replacing the button the player just tapped.
+let tracker;
 function renderBalls(){
- let root=$('ballTracker');if(!root){root=document.createElement('section');root.id='ballTracker';$('controls').before(root);}const manualOpen=!!root.querySelector('details[open]');root.replaceChildren();root.hidden=state.format===8;
+ let root=$('ballTracker');
+ if(!root){
+  root=document.createElement('section');root.id='ballTracker';$('controls').before(root);
+ }
+ root.hidden=state.format===8;
  $('controls').hidden=!root.hidden;
  if(root.hidden)return;
- const disabled=!connected||busy||!!pending||!!entry||needsRefresh||state.winner!==null;
- const title=document.createElement('h2');title.textContent=`Score rack ${state.games.length+1}`;root.append(title);
- const tip=document.createElement('p');tip.textContent='Select a player, then tap their pocketed balls. Tap an assigned ball to return it to the table. Finish only after the rack is legally complete. The final ball cannot be marked dead; leave it on the table or assign it to a player.';root.append(tip);
+ if(!tracker||tracker.format!==state.format)tracker=buildTracker(root,state.format);
+ tracker.update(!connected||busy||!!pending||!!entry||needsRefresh||state.winner!==null);
+}
+
+function buildTracker(root,format){
+ const manualOpen=!!root.querySelector('details[open]');
+ const title=document.createElement('h2');
+ const tip=document.createElement('p');
+ tip.textContent='Select a player, then tap their pocketed balls. Tap an assigned ball to return it to the table. Finish only after the rack is legally complete. The final ball cannot be marked dead; leave it on the table or assign it to a player.';
  const picks=document.createElement('div');picks.className='ball-picks';
- for(const player of [0,1,'dead']){const b=document.createElement('button');b.textContent=player==='dead'?'Dead / no point':state.names[player];b.setAttribute('aria-pressed',String(selectedPlayer===player));b.disabled=disabled;b.onclick=()=>{selectedPlayer=player;render();};picks.append(b);}root.append(picks);
- const balls=state.balls||Array(state.format).fill(null);
- const colors=['#e5b900','#2267c8','#ca3434','#773aa6','#d87118','#238044','#842c3c','#151515','#e5b900','#2267c8'];
+ const players=[0,1,'dead'].map(player=>{
+  const button=document.createElement('button');button.type='button';
+  button.onclick=()=>{
+   if(button.disabled)return;
+   selectedPlayer=player;renderBalls();
+  };
+  picks.append(button);
+  return disabled=>{
+   const name=player==='dead'?'Dead / no point':state.names[player];
+   if(button.textContent!==name)button.textContent=name;
+   button.setAttribute('aria-pressed',String(selectedPlayer===player));
+   button.disabled=disabled;
+  };
+ });
+ root.replaceChildren(title,tip,picks);
+ const rows=new Map();
  for(const owner of [0,null,1,'dead']){
- const area=document.createElement('div');area.className='ball-area';const label=document.createElement('div');
- const winner=balls[state.format-1];label.textContent=owner===null?'On the table':owner==='dead'?'Dead / no point':`${state.names[owner]} · ${winner===owner?14:state.rack[owner]} points`;area.append(label);
- const row=document.createElement('div');row.className='ball-row';balls.forEach((assigned,i)=>{if(assigned!==owner)return;const b=document.createElement('button');b.className='pool-ball'+(i>=8?' striped':'');b.style.setProperty('--ball',colors[i]);b.innerHTML=`<span>${i+1}</span>`;b.setAttribute('aria-label',`Ball ${i+1}${owner===null?' on table':', return to table'}`);const deadFinal=owner===null&&i===state.format-1&&selectedPlayer==='dead';b.disabled=disabled||deadFinal;if(deadFinal)b.setAttribute('aria-label',`Ball ${i+1} on table — final ball cannot be marked dead`);b.onclick=()=>{if(disabled||deadFinal)return;return act({type:'ball',ball:i+1,player:owner===null?selectedPlayer:null});};row.append(b);});area.append(row);root.append(area);
+  const area=document.createElement('div'),label=document.createElement('div');
+  const row=document.createElement('div');
+  area.className='ball-area';row.className='ball-row';
+  area.append(label,row);root.append(area);
+  rows.set(owner,{label,row});
  }
- const winner=balls[state.format-1],finish=document.createElement('button');finish.className='primary';finish.textContent='Finish rack';finish.disabled=disabled||![0,1].includes(winner);finish.onclick=()=>requestEntry('tracked',winner);root.append(finish);
- const manual=document.createElement('details');if(manualOpen)manual.setAttribute('open','');const summary=document.createElement('summary');summary.textContent='Enter rack totals instead';manual.append(summary);for(const i of [0,1]){const b=document.createElement('button');b.textContent=`Enter ${state.names[i]} win`;b.disabled=disabled;b.onclick=()=>$('controls').children[i].querySelector('.win').click();manual.append(b);}root.append(manual);
+ const colors=['#e5b900','#2267c8','#ca3434','#773aa6','#d87118','#238044','#842c3c','#151515','#e5b900','#2267c8'];
+ const balls=Array.from({length:format},(_,i)=>{
+  const button=document.createElement('button');button.type='button';
+  button.className='pool-ball'+(i>=8?' striped':'');
+  button.style.setProperty('--ball',colors[i]);
+  button.innerHTML=`<span>${i+1}</span>`;
+  button.onclick=()=>{
+   if(button.disabled)return;
+   const owner=state.balls?.[i]??null;
+   return act({type:'ball',ball:i+1,player:owner===null?selectedPlayer:null});
+  };
+  function update(disabled){
+   const owner=state.balls?.[i]??null;
+   const deadFinal=owner===null&&i===format-1&&selectedPlayer==='dead';
+   button.disabled=disabled||deadFinal;
+   if(deadFinal)button.setAttribute('aria-label',`Ball ${i+1} on table — final ball cannot be marked dead`);
+   else button.setAttribute('aria-label',`Ball ${i+1}${owner===null?' on table':', return to table'}`);
+   const {row}=rows.get(owner);
+   if(button.parentNode!==row){
+    // Insert in number order, leaving every other ball in place.
+    const next=balls.slice(i+1).find(b=>b.button.parentNode===row);
+    row.insertBefore(button,next?.button??null);
+   }
+  }
+  return {button,update};
+ });
+ const finish=document.createElement('button');finish.type='button';
+ finish.className='primary';finish.textContent='Finish rack';
+ finish.onclick=()=>requestEntry('tracked',state.balls?.[format-1]);
+ const manual=document.createElement('details');
+ if(manualOpen)manual.setAttribute('open','');
+ const summary=document.createElement('summary');summary.textContent='Enter rack totals instead';
+ manual.append(summary);
+ const totals=[0,1].map(i=>{
+  const button=document.createElement('button');button.type='button';
+  button.onclick=()=>requestEntry('manual',i);
+  manual.append(button);return button;
+ });
+ root.append(finish,manual);
+
+ function update(disabled){
+  const winner=state.balls?.[format-1];
+  title.textContent=`Score rack ${state.games.length+1}`;
+  for(const refresh of players)refresh(disabled);
+  for(const [owner,{label}] of rows){
+   label.textContent=owner===null?'On the table':owner==='dead'?'Dead / no point':`${state.names[owner]} · ${winner===owner?14:state.rack[owner]} points`;
+  }
+  for(const ball of balls)ball.update(disabled);
+  finish.disabled=disabled||![0,1].includes(winner);
+  totals.forEach((button,i)=>{
+   button.textContent=`Enter ${state.names[i]} win`;button.disabled=disabled;
+  });
+ }
+ return {format,update};
 }
 function accept(s){if(!state||s.version>=state.version){state=s;needsRefresh=false;}render();}
 async function openMatch(){
@@ -140,6 +232,8 @@ async function openMatch(){
  seat=data.seat;pending=JSON.parse(localStorage.getItem(key())||'null');accept(data.state);
  connected=true;render();setTimeout(poll,1000);
  if(pending)notice('An interrupted change needs review. Retry sends the same change ID, so it cannot be counted twice.');
+ // Give the one-line save status its space before the first ball is tapped.
+ else if(state.format!==8)notice('Ready to score.');
 }
 async function poll(){
  try{const r=await fetch(api(),{headers:credentials(),signal:AbortSignal.timeout(5000)});const d=await r.json();if(!r.ok)throw Error(d.error);

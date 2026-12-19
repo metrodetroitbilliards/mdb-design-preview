@@ -12,6 +12,8 @@
 #controls .win{white-space:normal;overflow-wrap:anywhere}
 #controls .taps button{min-width:0;flex:1}
 #ballTracker{min-width:0;overflow-wrap:anywhere}
+/* A moved ball must not pull the viewport along to its new row. */
+html:has(#ballTracker:not([hidden])){overflow-anchor:none}
 #ballTracker .ball-picks button{overflow-wrap:anywhere}
 @media(max-width:420px){#controls{grid-template-columns:minmax(0,1fr)}}
 /* Preserve complete player names in narrow summaries and history lists. */
